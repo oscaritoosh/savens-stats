@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savens — 2025-26 Season Stats</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@500&display=swap');
+
+  :root {
+    --bg: #0a0e17;
+    --card: #131a2b;
+    --card-border: #1e2a42;
+    --text: #e8edf5;
+    --text-dim: #7a8baa;
+    --accent: #ec4899;
+
+    --ashley: #ec4899;
+    --alan: #3b82f6;
+    --renata: #f59e0b;
+    --harrison: #22c55e;
+    --adam: #a855f7;
+    --bianca: #06b6d4;
+    --erin: #f97316;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(236,72,153,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    font-weight: 900;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .subtitle {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+
+  .top-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 30px auto 0;
+    max-width: 600px;
+  }
+  .top-stat {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px 8px;
+    text-align: center;
+  }
+  .top-stat .num {
+    font-size: 1.5rem;
+    font-weight: 900;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+  }
+  .top-stat .label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* SECTIONS */
+  .section { margin: 40px 0; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .section-header .icon { font-size: 24px; }
+  .section-header h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
+  .section-header .tag {
+    font-size: 11px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.05);
+    padding: 3px 10px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+  /* AWARDS */
+  .awards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .award-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .award-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .award-emoji { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+  .award-info .award-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 2px;
+  }
+  .award-info .award-winner { font-size: 1.15rem; font-weight: 700; }
+  .award-info .award-stat { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .dot-ashley { background: var(--ashley); }
+  .dot-alan { background: var(--alan); }
+  .dot-renata { background: var(--renata); }
+  .dot-harrison { background: var(--harrison); }
+  .dot-adam { background: var(--adam); }
+  .dot-bianca { background: var(--bianca); }
+  .dot-erin { background: var(--erin); }
+
+  /* CHART CARDS */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .chart-card canvas { max-height: 350px; }
+
+  /* STAT BARS */
+  .stat-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .stat-row .name { width: 90px; font-size: 14px; font-weight: 600; flex-shrink: 0; text-align: right; }
+  .stat-bar-track {
+    flex: 1; height: 28px; background: rgba(255,255,255,0.04);
+    border-radius: 6px; overflow: hidden; position: relative;
+  }
+  .stat-bar-fill {
+    height: 100%; border-radius: 6px; display: flex; align-items: center;
+    padding: 0 10px; font-size: 12px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; color: #fff;
+    transition: width 1s ease; min-width: fit-content;
+  }
+
+  /* LEADERBOARD */
+  .leaderboard { width: 100%; border-collapse: collapse; }
+  .leaderboard th {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-dim); text-align: left; padding: 8px 12px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .leaderboard td {
+    padding: 10px 12px; font-size: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .leaderboard tr:hover td { background: rgba(255,255,255,0.02); }
+  .leaderboard .rank { font-weight: 700; color: var(--text-dim); width: 30px; font-family: 'JetBrains Mono', monospace; }
+  .leaderboard .player-name { font-weight: 600; }
+  .leaderboard .mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  /* STREAKS */
+  .streak-item { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .streak-item .name { width: 90px; font-size: 14px; font-weight: 600; text-align: right; flex-shrink: 0; }
+  .streak-num { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #f59e0b; margin-left: 4px; }
+  .streak-dates { font-size: 12px; color: var(--text-dim); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } .top-stats { grid-template-columns: repeat(2, 1fr); } }
+
+  .mini-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 20px;
+  }
+  .mini-card h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-dim); margin-bottom: 12px;
+  }
+
+  .quote-block {
+    background: rgba(255,255,255,0.03); border-left: 3px solid var(--accent);
+    padding: 16px 20px; border-radius: 0 8px 8px 0; margin-top: 12px;
+  }
+  .quote-block .quote-text { font-size: 14px; font-style: italic; color: var(--text); line-height: 1.6; }
+  .quote-block .quote-meta { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 16px 0; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+  .footer {
+    text-align: center; padding: 40px 20px; color: var(--text-dim);
+    font-size: 13px; border-top: 1px solid var(--card-border); margin-top: 40px;
+  }
+
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">iMessage Analytics</div>
+  <h1>SAVENS</h1>
+  <p class="subtitle">2025–26 Season Stats &nbsp;·&nbsp; Dec 1, 2025 — Jan 28, 2026</p>
+  <div class="top-stats">
+    <div class="top-stat"><div class="num">726</div><div class="label">Messages</div></div>
+    <div class="top-stat"><div class="num">218</div><div class="label">Reactions</div></div>
+    <div class="top-stat"><div class="num">12.7</div><div class="label">Msgs/Day</div></div>
+    <div class="top-stat"><div class="num">57</div><div class="label">Days</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--ashley)"></div>Ashley</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--alan)"></div>Alan</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--renata)"></div>Renata</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--harrison)"></div>Harrison</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--adam)"></div>Adam</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--bianca)"></div>Bianca</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--erin)"></div>Erin</div>
+  </div>
+
+  <!-- SEASON AWARDS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">🏆</span>
+      <h2>Season Awards</h2>
+      <span class="tag">Superlatives</span>
+    </div>
+    <div class="awards-grid">
+      <div class="award-card">
+        <div class="award-emoji">🏅</div>
+        <div class="award-info">
+          <div class="award-title">MVP — Most Messages</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">203 messages (28.0% of all chat)</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">❤️</div>
+        <div class="award-info">
+          <div class="award-title">Fan Favorite — Most Reactions Received</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">89 reactions on her texts</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">📊</div>
+        <div class="award-info">
+          <div class="award-title">QB Rating — Best Like Rate</div>
+          <div class="award-winner"><span class="dot dot-bianca"></span>Bianca</div>
+          <div class="award-stat">50.0% of messages get a reaction</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">👏</div>
+        <div class="award-info">
+          <div class="award-title">Hype Man — Most Reactions Given</div>
+          <div class="award-winner"><span class="dot dot-alan"></span>Alan</div>
+          <div class="award-stat">102 reactions given</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">📝</div>
+        <div class="award-info">
+          <div class="award-title">The Essayist — Longest Avg Message</div>
+          <div class="award-winner"><span class="dot dot-bianca"></span>Bianca</div>
+          <div class="award-stat">32.1 avg chars/msg</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">💬</div>
+        <div class="award-info">
+          <div class="award-title">Conversation Starter</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">47 convos started after 4+ hr silence</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">💪</div>
+        <div class="award-info">
+          <div class="award-title">Iron Man — Most Days Active</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">49/57 days active</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">🔥</div>
+        <div class="award-info">
+          <div class="award-title">Hot Hand — Longest Streak</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">19 consecutive days active</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">⚡</div>
+        <div class="award-info">
+          <div class="award-title">Fastest Responder</div>
+          <div class="award-winner"><span class="dot dot-harrison"></span>Harrison</div>
+          <div class="award-stat">4.1 min median response time</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">🌙</div>
+        <div class="award-info">
+          <div class="award-title">Night Owl — Most Late Night Msgs</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">96 messages from 12–5 AM</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">📱</div>
+        <div class="award-info">
+          <div class="award-title">Double Texter</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">50 double texts · 8 in a row max</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">👻</div>
+        <div class="award-info">
+          <div class="award-title">The Ghost — Longest MIA</div>
+          <div class="award-winner"><span class="dot dot-harrison"></span>Harrison</div>
+          <div class="award-stat">12 days silent (Jan 4–16)</div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-emoji">📸</div>
+        <div class="award-info">
+          <div class="award-title">Content Creator — Most Media</div>
+          <div class="award-winner"><span class="dot dot-ashley"></span>Ashley</div>
+          <div class="award-stat">97 attachments shared</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOLUME LEADERS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">📊</span>
+      <h2>Volume Leaders</h2>
+      <span class="tag">Total Messages</span>
+    </div>
+    <div class="chart-card">
+      <div class="stat-row"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--ashley);">203 (28.0%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-alan"></span>Alan</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:67%;background:var(--alan);">136 (18.7%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-renata"></span>Renata</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:48.8%;background:var(--renata);">99 (13.6%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:42.9%;background:var(--harrison);">87 (12.0%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-adam"></span>Adam</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:38.9%;background:var(--adam);">79 (10.9%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:35.5%;background:var(--bianca);">72 (9.9%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-erin"></span>Erin</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:24.6%;background:var(--erin);">50 (6.9%)</div></div></div>
+    </div>
+  </div>
+
+  <!-- REACTIONS RECEIVED -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">❤️</span>
+      <h2>Reactions Received</h2>
+      <span class="tag">Fan Favorite</span>
+    </div>
+    <div class="chart-card">
+      <canvas id="reactionsReceivedChart"></canvas>
+    </div>
+  </div>
+
+  <!-- REACTIONS GIVEN -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">👍</span>
+      <h2>Reactions Given</h2>
+      <span class="tag">Hype Man</span>
+    </div>
+    <div class="chart-card">
+      <canvas id="reactionsGivenChart"></canvas>
+    </div>
+  </div>
+
+  <!-- QB RATING -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">📈</span>
+      <h2>Like Rate — Reactions Per Message</h2>
+      <span class="tag">QB Rating</span>
+    </div>
+    <div class="chart-card">
+      <div class="stat-row"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--bianca);">50.0%</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:87.6%;background:var(--ashley);">43.8%</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:78.2%;background:var(--harrison);">39.1%</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-adam"></span>Adam</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:73.4%;background:var(--adam);">36.7%</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-erin"></span>Erin</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:36%;background:var(--erin);">18.0%</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-renata"></span>Renata</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:20.2%;background:var(--renata);">10.1%</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-alan"></span>Alan</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:14.8%;background:var(--alan);">7.4%</div></div></div>
+    </div>
+  </div>
+
+  <!-- MESSAGE LENGTH -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">📝</span>
+      <h2>Message Length</h2>
+      <span class="tag">The Essayist</span>
+    </div>
+    <div class="chart-card">
+      <div class="stat-row"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--bianca);">32.1 avg chars</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:96%;background:var(--harrison);">30.8 avg chars</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-alan"></span>Alan</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:92.2%;background:var(--alan);">29.6 avg chars</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-renata"></span>Renata</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:64.5%;background:var(--renata);">20.7 avg chars</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-erin"></span>Erin</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:56.1%;background:var(--erin);">18.0 avg chars</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:55.5%;background:var(--ashley);">17.8 avg chars</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-adam"></span>Adam</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:45.8%;background:var(--adam);">14.7 avg chars</div></div></div>
+
+      <div class="quote-block">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:8px;">Longest Single Message — 356 characters</div>
+        <div class="quote-text">"The US Open Tennis Championships in 2026 are scheduled to run from August 30 to September 13, 2026, at the USTA Billie..."</div>
+        <div class="quote-meta"><span class="dot dot-ashley"></span>Ashley — Dec 7, 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STREAKS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">🔥</span>
+      <h2>Streakiness</h2>
+      <span class="tag">Hot &amp; Cold</span>
+    </div>
+    <div class="two-col">
+      <div class="mini-card">
+        <h3>🔥 Longest Hot Streak</h3>
+        <div class="streak-item"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><span class="streak-num">19 days</span><span class="streak-dates">&nbsp;Dec 18 – Jan 5</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-adam"></span>Adam</div><span class="streak-num">12 days</span><span class="streak-dates">&nbsp;Dec 16 – Dec 27</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-renata"></span>Renata</div><span class="streak-num">11 days</span><span class="streak-dates">&nbsp;Dec 18 – Dec 28</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><span class="streak-num">9 days</span><span class="streak-dates">&nbsp;Dec 16 – Dec 24</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><span class="streak-num">8 days</span><span class="streak-dates">&nbsp;Dec 28 – Jan 4</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-alan"></span>Alan</div><span class="streak-num">7 days</span><span class="streak-dates">&nbsp;Dec 3 – Dec 9</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-erin"></span>Erin</div><span class="streak-num">5 days</span><span class="streak-dates">&nbsp;Dec 21 – Dec 25</span></div>
+      </div>
+      <div class="mini-card">
+        <h3>🧊 Longest Cold Streak (days MIA)</h3>
+        <div class="streak-item"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><span class="streak-num">12 days</span><span class="streak-dates">&nbsp;Jan 4 – Jan 16</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-adam"></span>Adam</div><span class="streak-num">8 days</span><span class="streak-dates">&nbsp;Jan 8 – Jan 16</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-erin"></span>Erin</div><span class="streak-num">6 days</span><span class="streak-dates">&nbsp;Jan 10 – Jan 16</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-renata"></span>Renata</div><span class="streak-num">4 days</span><span class="streak-dates">&nbsp;Dec 10 – Dec 14</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><span class="streak-num">4 days</span><span class="streak-dates">&nbsp;Dec 12 – Dec 16</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><span class="streak-num">3 days</span><span class="streak-dates">&nbsp;Jan 10 – Jan 13</span></div>
+        <div class="streak-item"><div class="name"><span class="dot dot-alan"></span>Alan</div><span class="streak-num">3 days</span><span class="streak-dates">&nbsp;Dec 11 – Dec 14</span></div>
+      </div>
+    </div>
+    <div class="mini-card" style="margin-top:16px;">
+      <h3>📊 Total Days Active (out of 57)</h3>
+      <div class="stat-row"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--ashley);">49 days</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-alan"></span>Alan</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:85.7%;background:var(--alan);">42 days</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-renata"></span>Renata</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:81.6%;background:var(--renata);">40 days</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:79.6%;background:var(--bianca);">39 days</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-adam"></span>Adam</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:71.4%;background:var(--adam);">35 days</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:63.3%;background:var(--harrison);">31 days</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-erin"></span>Erin</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:55.1%;background:var(--erin);">27 days</div></div></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY PATTERNS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">🕐</span>
+      <h2>Activity Patterns</h2>
+      <span class="tag">When Y'all Text</span>
+    </div>
+    <div class="two-col">
+      <div class="chart-card">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:16px;">Messages by Hour</h3>
+        <canvas id="hourChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:16px;">Messages by Day of Week</h3>
+        <canvas id="dowChart"></canvas>
+      </div>
+    </div>
+    <div class="mini-card" style="margin-top:16px;">
+      <h3>Peak Hours by Person</h3>
+      <table class="leaderboard">
+        <tr><th>Player</th><th>Peak Hour</th><th>Msgs at Peak</th></tr>
+        <tr><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td>1 AM</td><td class="mono">26</td></tr>
+        <tr><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td>1 AM</td><td class="mono">20</td></tr>
+        <tr><td class="player-name"><span class="dot dot-renata"></span>Renata</td><td>1 AM</td><td class="mono">16</td></tr>
+        <tr><td class="player-name"><span class="dot dot-harrison"></span>Harrison</td><td>2 AM</td><td class="mono">13</td></tr>
+        <tr><td class="player-name"><span class="dot dot-bianca"></span>Bianca</td><td>2 AM</td><td class="mono">12</td></tr>
+        <tr><td class="player-name"><span class="dot dot-adam"></span>Adam</td><td>1 AM</td><td class="mono">11</td></tr>
+        <tr><td class="player-name"><span class="dot dot-erin"></span>Erin</td><td>7 PM</td><td class="mono">14</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- DOUBLE TEXTS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">📱</span>
+      <h2>Double & Triple Texts</h2>
+      <span class="tag">Left on Read Detector</span>
+    </div>
+    <div class="chart-card">
+      <table class="leaderboard">
+        <tr><th>#</th><th>Player</th><th>Doubles</th><th>Triples</th><th>Max in a Row</th></tr>
+        <tr><td class="rank">1</td><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td class="mono">50</td><td class="mono">24</td><td class="mono">8</td></tr>
+        <tr><td class="rank">2</td><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td class="mono">22</td><td class="mono">2</td><td class="mono">3</td></tr>
+        <tr><td class="rank">3</td><td class="player-name"><span class="dot dot-renata"></span>Renata</td><td class="mono">11</td><td class="mono">1</td><td class="mono">3</td></tr>
+        <tr><td class="rank">4</td><td class="player-name"><span class="dot dot-harrison"></span>Harrison</td><td class="mono">11</td><td class="mono">4</td><td class="mono">4</td></tr>
+        <tr><td class="rank">5</td><td class="player-name"><span class="dot dot-adam"></span>Adam</td><td class="mono">10</td><td class="mono">2</td><td class="mono">6</td></tr>
+        <tr><td class="rank">6</td><td class="player-name"><span class="dot dot-bianca"></span>Bianca</td><td class="mono">7</td><td class="mono">2</td><td class="mono">3</td></tr>
+        <tr><td class="rank">7</td><td class="player-name"><span class="dot dot-erin"></span>Erin</td><td class="mono">3</td><td class="mono">1</td><td class="mono">3</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONVERSATION STARTERS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">💬</span>
+      <h2>Conversation Starters</h2>
+      <span class="tag">Breaking the Silence</span>
+    </div>
+    <div class="chart-card">
+      <div class="stat-row"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--ashley);">47 convos</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-alan"></span>Alan</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:23.4%;background:var(--alan);">11 convos</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:21.3%;background:var(--bianca);">10 convos</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-adam"></span>Adam</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:10.6%;background:var(--adam);">5 convos</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-renata"></span>Renata</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:8.5%;background:var(--renata);">4 convos</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-erin"></span>Erin</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:4.3%;background:var(--erin);">2 convos</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:4.3%;background:var(--harrison);">2 convos</div></div></div>
+    </div>
+  </div>
+
+  <!-- RESPONSE TIME -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">⏱️</span>
+      <h2>Response Time</h2>
+      <span class="tag">Always On Their Phone</span>
+    </div>
+    <div class="chart-card">
+      <table class="leaderboard">
+        <tr><th>#</th><th>Player</th><th>Avg Response</th><th>Median</th><th>Responses</th></tr>
+        <tr><td class="rank">1</td><td class="player-name"><span class="dot dot-harrison"></span>Harrison</td><td class="mono">19.7 min</td><td class="mono">4.1 min</td><td class="mono">69</td></tr>
+        <tr><td class="rank">2</td><td class="player-name"><span class="dot dot-renata"></span>Renata</td><td class="mono">25.4 min</td><td class="mono">4.4 min</td><td class="mono">86</td></tr>
+        <tr><td class="rank">3</td><td class="player-name"><span class="dot dot-adam"></span>Adam</td><td class="mono">34.5 min</td><td class="mono">1.7 min</td><td class="mono">62</td></tr>
+        <tr><td class="rank">4</td><td class="player-name"><span class="dot dot-erin"></span>Erin</td><td class="mono">35.9 min</td><td class="mono">2.6 min</td><td class="mono">46</td></tr>
+        <tr><td class="rank">5</td><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td class="mono">38.7 min</td><td class="mono">6.7 min</td><td class="mono">108</td></tr>
+        <tr><td class="rank">6</td><td class="player-name"><span class="dot dot-bianca"></span>Bianca</td><td class="mono">63.9 min</td><td class="mono">8.2 min</td><td class="mono">58</td></tr>
+        <tr><td class="rank">7</td><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td class="mono">107.6 min</td><td class="mono">41.3 min</td><td class="mono">96</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- LATE NIGHT -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">🌙</span>
+      <h2>Late Night Texting (12–5 AM)</h2>
+      <span class="tag">Insomniac</span>
+    </div>
+    <div class="chart-card">
+      <div class="stat-row"><div class="name"><span class="dot dot-ashley"></span>Ashley</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:100%;background:var(--ashley);">96 msgs (47.3%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-alan"></span>Alan</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:56.3%;background:var(--alan);">54 msgs (39.7%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-harrison"></span>Harrison</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:51%;background:var(--harrison);">49 msgs (56.3%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-renata"></span>Renata</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:41.7%;background:var(--renata);">40 msgs (40.4%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-adam"></span>Adam</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:37.5%;background:var(--adam);">36 msgs (45.6%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-bianca"></span>Bianca</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:27.1%;background:var(--bianca);">26 msgs (36.1%)</div></div></div>
+      <div class="stat-row"><div class="name"><span class="dot dot-erin"></span>Erin</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:14.6%;background:var(--erin);">14 msgs (28.0%)</div></div></div>
+    </div>
+  </div>
+
+  <!-- BONUS STATS -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">🎯</span>
+      <h2>Bonus Stats</h2>
+      <span class="tag">Deep Cuts</span>
+    </div>
+    <div class="two-col">
+      <div class="mini-card">
+        <h3>❓ Questions Asked (msgs with ?)</h3>
+        <table class="leaderboard">
+          <tr><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td class="mono">17 (12.5%)</td></tr>
+          <tr><td class="player-name"><span class="dot dot-renata"></span>Renata</td><td class="mono">12 (12.1%)</td></tr>
+          <tr><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td class="mono">11 (5.4%)</td></tr>
+          <tr><td class="player-name"><span class="dot dot-adam"></span>Adam</td><td class="mono">8 (10.1%)</td></tr>
+          <tr><td class="player-name"><span class="dot dot-harrison"></span>Harrison</td><td class="mono">7 (8.0%)</td></tr>
+          <tr><td class="player-name"><span class="dot dot-erin"></span>Erin</td><td class="mono">4 (8.0%)</td></tr>
+          <tr><td class="player-name"><span class="dot dot-bianca"></span>Bianca</td><td class="mono">3 (4.2%)</td></tr>
+        </table>
+      </div>
+      <div class="mini-card">
+        <h3>📸 Media Shared (Attachments)</h3>
+        <table class="leaderboard">
+          <tr><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td class="mono">97</td></tr>
+          <tr><td class="player-name"><span class="dot dot-harrison"></span>Harrison</td><td class="mono">28</td></tr>
+          <tr><td class="player-name"><span class="dot dot-bianca"></span>Bianca</td><td class="mono">21</td></tr>
+          <tr><td class="player-name"><span class="dot dot-adam"></span>Adam</td><td class="mono">17</td></tr>
+          <tr><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td class="mono">17</td></tr>
+          <tr><td class="player-name"><span class="dot dot-erin"></span>Erin</td><td class="mono">9</td></tr>
+          <tr><td class="player-name"><span class="dot dot-renata"></span>Renata</td><td class="mono">8</td></tr>
+        </table>
+      </div>
+      <div class="mini-card">
+        <h3>🌅 First / Last Text of the Day</h3>
+        <table class="leaderboard">
+          <tr><th>Player</th><th>First</th><th>Last</th></tr>
+          <tr><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td class="mono">30</td><td class="mono">13</td></tr>
+          <tr><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td class="mono">12</td><td class="mono">15</td></tr>
+          <tr><td class="player-name"><span class="dot dot-bianca"></span>Bianca</td><td class="mono">7</td><td class="mono">9</td></tr>
+          <tr><td class="player-name"><span class="dot dot-adam"></span>Adam</td><td class="mono">4</td><td class="mono">7</td></tr>
+          <tr><td class="player-name"><span class="dot dot-renata"></span>Renata</td><td class="mono">3</td><td class="mono">8</td></tr>
+          <tr><td class="player-name"><span class="dot dot-harrison"></span>Harrison</td><td class="mono">1</td><td class="mono">4</td></tr>
+          <tr><td class="player-name"><span class="dot dot-erin"></span>Erin</td><td class="mono">1</td><td class="mono">2</td></tr>
+        </table>
+      </div>
+      <div class="mini-card">
+        <h3>🗣️ ALL CAPS (YELLING)</h3>
+        <table class="leaderboard">
+          <tr><td class="player-name"><span class="dot dot-ashley"></span>Ashley</td><td class="mono">2</td></tr>
+          <tr><td class="player-name"><span class="dot dot-alan"></span>Alan</td><td class="mono">1</td></tr>
+        </table>
+        <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">Pretty chill group — only 3 ALL CAPS messages total</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY -->
+  <div class="section fade-in">
+    <div class="section-header">
+      <span class="icon">📅</span>
+      <h2>Monthly Volume</h2>
+      <span class="tag">Season Breakdown</span>
+    </div>
+    <div class="chart-card">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="footer">
+    Savens — 2025–26 Season &nbsp;·&nbsp; 726 messages analyzed
+  </div>
+</div>
+
+<script>
+  Chart.defaults.color = '#7a8baa';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  const COLORS = {
+    ashley: '#ec4899', alan: '#3b82f6', renata: '#f59e0b',
+    harrison: '#22c55e', adam: '#a855f7', bianca: '#06b6d4', erin: '#f97316',
+  };
+
+  // Reactions Received
+  new Chart(document.getElementById('reactionsReceivedChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Ashley', 'Bianca', 'Harrison', 'Adam', 'Renata', 'Alan', 'Erin'],
+      datasets: [
+        { label: 'Loved', data: [15,5,8,5,2,0,3], backgroundColor: '#ec4899' },
+        { label: 'Liked', data: [70,26,22,19,6,9,6], backgroundColor: '#3b82f6' },
+        { label: 'Laughed', data: [1,2,1,3,1,0,0], backgroundColor: '#f59e0b' },
+        { label: 'Emphasized', data: [0,3,1,2,0,1,0], backgroundColor: '#a855f7' },
+        { label: 'Disliked', data: [1,0,1,0,0,0,0], backgroundColor: '#ef4444' },
+        { label: 'Questioned', data: [2,0,1,0,1,0,0], backgroundColor: '#06b6d4' },
+      ]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } } },
+      scales: { x: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { stacked: true, grid: { display: false } } }
+    }
+  });
+
+  // Reactions Given
+  new Chart(document.getElementById('reactionsGivenChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Alan', 'Erin', 'Renata', 'Bianca', 'Adam', 'Harrison', 'Ashley'],
+      datasets: [
+        { label: 'Loved', data: [31,2,1,0,2,2,0], backgroundColor: '#ec4899' },
+        { label: 'Liked', data: [59,45,34,13,4,3,1], backgroundColor: '#3b82f6' },
+        { label: 'Laughed', data: [6,2,0,0,0,0,0], backgroundColor: '#f59e0b' },
+        { label: 'Emphasized', data: [2,1,0,2,1,1,0], backgroundColor: '#a855f7' },
+        { label: 'Disliked', data: [2,0,0,0,0,0,0], backgroundColor: '#ef4444' },
+        { label: 'Questioned', data: [2,1,0,0,1,0,0], backgroundColor: '#06b6d4' },
+      ]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } } },
+      scales: { x: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { stacked: true, grid: { display: false } } }
+    }
+  });
+
+  // Hour of Day
+  const hourData = [35,94,71,56,59,18,6,2,3,1,2,0,2,3,15,28,36,17,43,73,39,45,17,61];
+  new Chart(document.getElementById('hourChart'), {
+    type: 'bar',
+    data: {
+      labels: ['12a','1a','2a','3a','4a','5a','6a','7a','8a','9a','10a','11a','12p','1p','2p','3p','4p','5p','6p','7p','8p','9p','10p','11p'],
+      datasets: [{ data: hourData, backgroundColor: hourData.map((v,i) => (i < 5 || i >= 22) ? 'rgba(236,72,153,0.7)' : 'rgba(236,72,153,0.35)'), borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 10 } } } }
+    }
+  });
+
+  // Day of Week
+  new Chart(document.getElementById('dowChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{ data: [88,49,121,82,112,113,161], backgroundColor: [
+        '#ec4899','#ec4899','#ec4899','#ec4899','#ec4899','#a855f7','#a855f7'
+      ].map((c,i) => i===6 ? '#22c55e' : (i>=4 ? '#a855f7' : 'rgba(236,72,153,0.5)')), borderRadius: 4 }]
+    },
+    options: {
+      responsive: true, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.04)' } } }
+    }
+  });
+
+  // Monthly
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Dec 2025', 'Jan 2026'],
+      datasets: [
+        { label: 'Ashley', data: [92, 111], backgroundColor: COLORS.ashley },
+        { label: 'Alan', data: [65, 71], backgroundColor: COLORS.alan },
+        { label: 'Renata', data: [53, 46], backgroundColor: COLORS.renata },
+        { label: 'Harrison', data: [44, 43], backgroundColor: COLORS.harrison },
+        { label: 'Adam', data: [42, 37], backgroundColor: COLORS.adam },
+        { label: 'Bianca', data: [32, 40], backgroundColor: COLORS.bianca },
+        { label: 'Erin', data: [28, 22], backgroundColor: COLORS.erin },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 12, padding: 12, font: { size: 11 } } } },
+      scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' } } }
+    }
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
